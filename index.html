@@ -96,6 +96,7 @@
 
         .actions { display: flex; gap: 12px; margin-top: 6px; font-size: 12px; color: var(--text-sub); opacity: 0; transition: opacity 0.3s; }
         .actions.show { opacity: 1; }
+        .message.user .actions { justify-content: flex-end; }
         .act-btn { cursor: pointer; display: flex; align-items: center; gap: 4px; transition: color 0.2s; }
         .act-btn:hover { color: #00b0ff; }
 
@@ -657,10 +658,20 @@
                 <div class="actions" id="actions-${msgId}">
                     <span class="act-btn" onclick="copyText(this, '${text.replace(/'/g, "\\'").replace(/\n/g, "\\n")}')"><i class="fas fa-copy"></i> ${dict.btn_copy}</span>
                 </div>`;
+        } else if (role === 'user') {
+            actions = `
+                <div class="actions show">
+                    <span class="act-btn user-copy-btn"><i class="fas fa-copy"></i> ${dict.btn_copy}</span>
+                </div>`;
         }
 
         div.innerHTML = `${avatar}<div class="bubble-content"><div class="bubble" id="bubble-${msgId || Date.now()}"></div>${actions}</div>`;
         box.appendChild(div);
+
+        if (role === 'user') {
+            const userCopyBtn = div.querySelector('.user-copy-btn');
+            if (userCopyBtn) userCopyBtn.onclick = function() { copyText(this, text); };
+        }
         
         const bubble = div.querySelector('.bubble');
         if (animate && role === 'ai') simulateTyping(bubble, text, msgId);
